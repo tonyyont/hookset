@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F7F6F3;
+  --bg-surface: #FFFFFF;
+  --bg-well: #F2F0EC;
+  --border-hairline: #E6E4DF;
+
+  --text-primary: #111111;
+  --text-secondary: #55524D;
+  --text-tertiary: #69655E;
+
+  --accent: #C4006A;
+  --accent-soft: #F9EBF2;
+  --keep: #137347;
+  --keep-soft: #E9F5EE;
+  --kill: #B91C1C;
+  --kill-soft: #FDECEC;
+
+  --text-display: 24px;
+  --text-title: 18px;
+  --text-body: 16px;
+  --text-caption: 13px;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-display: 28px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+option {
+  gap: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.t-display {
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .t-display {
+    line-height: 36px;
+  }
+}
+
+.t-title {
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+
+.t-body {
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.t-body-bold {
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.t-caption {
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.t-caption-bold {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.proof-shadow {
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.05), 0 12px 28px rgba(17, 17, 17, 0.06);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
