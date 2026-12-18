@@ -9,6 +9,7 @@ import type {
   FrameItem,
   HookCardData,
   WorkspaceInfo,
+  WorkspaceSummary,
 } from "./types";
 
 let _sql: NeonQueryFunction<false, false> | null = null;
@@ -171,6 +172,32 @@ export async function getWorkspaceById(id: string): Promise<WorkspaceInfo | null
   `;
   if (!rows.length) return null;
   return mapWorkspaceRow(rows[0] as Record<string, unknown>);
+}
+
+export async function listWorkspaces(): Promise<WorkspaceSummary[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT
+      w.id,
+      w.slug,
+      w.display_name,
+      w.accent_color,
+      COUNT(c.id) FILTER (WHERE c.status = 'inbox')::int AS inbox_count,
+      COUNT(c.id) FILTER (WHERE c.status IN ('saved', 'queued', 'filmed'))::int AS vault_count
+    FROM workspaces w
+    LEFT JOIN cards c ON c.workspace_id = w.id
+    GROUP BY w.id, w.slug, w.display_name, w.accent_color, w.created_at
+    ORDER BY w.created_at ASC
+  `;
+  return rows.map((row) => {
+    const r = row as Record<string, unknown>;
+    return {
+      ...mapWorkspaceRow(r),
+      inbox_count: Number(r.inbox_count || 0),
+      vault_count: Number(r.vault_count || 0),
+    };
+  });
 }
 
 export function mapCardRow(row: Record<string, unknown>): HookCardData {

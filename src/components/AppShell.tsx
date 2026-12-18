@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Layers, SlidersHorizontal } from "lucide-react";
+import { ArrowLeftRight, Bookmark, Layers, SlidersHorizontal } from "lucide-react";
 import type { DeckCounts, WorkspaceInfo } from "@/lib/types";
 
 interface AppShellProps {
@@ -30,9 +30,14 @@ export function AppShell({ workspace, counts, children }: AppShellProps) {
             <span className="inline-block w-2 h-2 rounded-[2px] bg-[var(--accent)]" aria-hidden="true" />
             <span className="t-title">Hookset</span>
           </Link>
-          <span className="t-caption-bold px-2 py-1 rounded-[8px] bg-[var(--bg-well)] text-[var(--text-secondary)] truncate max-w-[160px]">
-            {workspace.display_name}
-          </span>
+          <Link
+            href="/login?switch=1"
+            aria-label="Switch workspace"
+            className="t-caption-bold px-2 py-1 rounded-[8px] bg-[var(--bg-well)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] no-underline inline-flex items-center gap-1 max-w-[160px] transition-colors"
+          >
+            <span className="truncate">{workspace.display_name}</span>
+            <ArrowLeftRight className="w-4 h-4 shrink-0" />
+          </Link>
         </div>
       </header>
 
@@ -74,9 +79,14 @@ export function AppShell({ workspace, counts, children }: AppShellProps) {
             ))}
           </nav>
 
-          <span className="t-caption-bold px-3 py-1 rounded-[var(--radius-control)] bg-[var(--bg-well)] text-[var(--text-secondary)] border border-[var(--border-hairline)] whitespace-nowrap truncate max-w-[180px]">
-            {workspace.display_name}
-          </span>
+          <Link
+            href="/login?switch=1"
+            aria-label="Switch workspace"
+            className="t-caption-bold px-3 py-1 rounded-[var(--radius-control)] bg-[var(--bg-well)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-hairline)] no-underline inline-flex items-center gap-2 whitespace-nowrap max-w-[180px] transition-colors"
+          >
+            <span className="truncate">{workspace.display_name}</span>
+            <ArrowLeftRight className="w-4 h-4 shrink-0" />
+          </Link>
         </div>
       </header>
 

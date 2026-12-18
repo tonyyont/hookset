@@ -9,7 +9,7 @@ A mobile-first daily hook briefing, swipe triage deck, and taste engine for shor
 - **Permanent Vault + Inline `{slot}` Quick-Fill:** Saved hooks are searchable and filterable by cohort, category, style, and status (`All Saved`, `Shoot Queue`, `Library`, `Filmed`, `Trash`). Open any breakout card's **Fill slots** composer to plug in your words and copy the finished spoken hook in one tap.
 - **Trash recovery:** Every buried hook lands in **Trash** (`/vault?status=killed`) with one-tap **Restore to Deck** or **Save to Vault**.
 - **Taste Profile & Track a Creator:** Tracks category affinity, style keep-rates, WPM cadence, muted creators, and phone-submitted TikTok / Instagram handles pulled automatically before each morning run.
-- **Private Multi-Workspace Logins:** Scoped `workspaces` table in Postgres with isolated per-workspace ingest tokens, 1-tap magic login links (`/u/<token>` → 90-day `HttpOnly` cookie), and `/login` passcode fallback.
+- **Multi-Workspace Selector:** Scoped `workspaces` table in Postgres with isolated per-workspace ingest tokens, a 1-tap workspace selector on `/login` (→ 90-day `HttpOnly` cookie), and optional `/u/<token>` direct links.
 
 ## Paired CLI (`creator-kit`)
 
@@ -30,4 +30,4 @@ See `UPGRADE_HOOKSET.md` in `creator-kit` for full setup instructions.
 1. Push to Vercel and attach a Neon Postgres integration (`DATABASE_URL`).
 2. Set `HOOKSET_SESSION_SECRET`, `HOOKSET_INGEST_TOKEN`, and `HOOKSET_PASSCODE` env vars.
 3. Tables (`workspaces`, `cards`, `muted_creators`, `tracked_creators`, `card_media`, `swipe_events`) initialize automatically on first request via `ensureSchema()`.
-4. Add additional workspaces directly in the `workspaces` table with unique `slug`, `passcode`, `magic_token`, and `ingest_token`.
+4. Add additional workspaces directly in the `workspaces` table with unique `slug`, `magic_token`, and `ingest_token` (they appear automatically in the `/login` selector).

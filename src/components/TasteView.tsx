@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { LogOut, UserPlus, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeftRight, UserPlus, Volume2, VolumeX, X } from "lucide-react";
 import type { Cohort, TasteProfile, WorkspaceInfo } from "@/lib/types";
 
 interface TasteViewProps {
@@ -18,7 +19,6 @@ export function TasteView({ workspace, initialProfile }: TasteViewProps) {
   const [trackError, setTrackError] = useState("");
   const [muteInput, setMuteInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
 
   async function refreshCohort(nextCohort: "all" | "builder" | "broad") {
     setCohort(nextCohort);
@@ -82,15 +82,6 @@ export function TasteView({ workspace, initialProfile }: TasteViewProps) {
     });
     if (res.ok) {
       await refreshCohort(cohort);
-    }
-  }
-
-  async function handleSignOut() {
-    setSigningOut(true);
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      window.location.assign("/login");
     }
   }
 
@@ -377,26 +368,24 @@ export function TasteView({ workspace, initialProfile }: TasteViewProps) {
         )}
       </section>
 
-      {/* Workspace & Sign Out */}
+      {/* Workspace */}
       <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-card)] p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1 min-w-0">
-          <h2 className="t-title text-[var(--text-primary)] m-0">Workspace &amp; Sign Out</h2>
+          <h2 className="t-title text-[var(--text-primary)] m-0">Workspace</h2>
           <p className="t-body text-[var(--text-secondary)] m-0">
-            Signed in as{" "}
+            Active desk:{" "}
             <strong className="text-[var(--text-primary)]">{workspace.display_name}</strong>{" "}
             <span className="t-caption text-[var(--text-tertiary)]">(@{workspace.slug})</span>
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={signingOut}
-          onClick={() => void handleSignOut()}
-          className="h-10 px-4 rounded-[var(--radius-control)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] t-caption-bold inline-flex items-center gap-2 hover:bg-[var(--kill-soft)] hover:text-[var(--kill)] hover:border-[var(--kill)] disabled:bg-[var(--bg-well)] disabled:text-[var(--text-tertiary)] disabled:border disabled:border-[var(--border-hairline)] cursor-pointer disabled:cursor-not-allowed transition-colors"
+        <Link
+          href="/login?switch=1"
+          className="h-10 px-4 rounded-[var(--radius-control)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] t-caption-bold no-underline inline-flex items-center gap-2 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
         >
-          <LogOut className="w-4 h-4" />
-          <span>{signingOut ? "Signing out…" : "Sign out"}</span>
-        </button>
+          <ArrowLeftRight className="w-4 h-4" />
+          <span>Switch desk</span>
+        </Link>
       </section>
     </main>
   );

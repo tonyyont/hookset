@@ -1,48 +1,47 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Layers } from "lucide-react";
+import type { WorkspaceSummary } from "@/lib/types";
 
 interface LoginViewProps {
+  workspaces: WorkspaceSummary[];
+  currentWorkspaceId?: string | null;
   initialError?: string | null;
 }
 
-export function LoginView({ initialError = null }: LoginViewProps) {
-  const [workspace, setWorkspace] = useState("");
-  const [passcode, setPasscode] = useState("");
+export function LoginView({
+  workspaces,
+  currentWorkspaceId = null,
+  initialError = null,
+}: LoginViewProps) {
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(initialError);
-  const [submitting, setSubmitting] = useState(false);
 
-  const canSubmit = workspace.trim().length > 0 && passcode.trim().length > 0 && !submitting;
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!canSubmit) return;
-
-    setSubmitting(true);
+  async function selectWorkspace(slug: string) {
+    if (selectedSlug) return;
+    setSelectedSlug(slug);
     setError(null);
 
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workspace: workspace.trim(),
-          passcode: passcode.trim(),
-        }),
+        body: JSON.stringify({ workspace: slug }),
       });
 
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error || "Invalid workspace or passcode.");
-        setSubmitting(false);
+        setError(data.error || "Could not open that workspace.");
+        setSelectedSlug(null);
         return;
       }
 
       window.location.assign("/");
     } catch {
       setError("Could not reach the server. Please try again.");
-      setSubmitting(false);
+      setSelectedSlug(null);
     }
   }
 
@@ -58,7 +57,7 @@ export function LoginView({ initialError = null }: LoginViewProps) {
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--accent-soft)] text-[var(--accent)]"
                 aria-hidden="true"
               >
-                <KeyRound className="h-4 w-4" strokeWidth={2.2} />
+                <Layers className="h-4 w-4" strokeWidth={2.2} />
               </span>
               <span className="t-caption-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
                 Hookset
@@ -66,10 +65,10 @@ export function LoginView({ initialError = null }: LoginViewProps) {
             </div>
 
             <h1 className="t-display text-[var(--text-primary)] mb-2">
-              Open your desk
+              Choose your desk
             </h1>
             <p className="t-body text-[var(--text-secondary)] mb-6">
-              Sign in with your workspace name and passcode, or use your private link.
+              Select your workspace to open your daily hooks and vault.
             </p>
 
             {error ? (
@@ -81,66 +80,87 @@ export function LoginView({ initialError = null }: LoginViewProps) {
               </div>
             ) : null}
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="hookset-workspace"
-                  className="t-caption-bold text-[var(--text-primary)]"
-                >
-                  Workspace
-                </label>
-                <input
-                  id="hookset-workspace"
-                  name="workspace"
-                  type="text"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  placeholder="tony or jack"
-                  value={workspace}
-                  onChange={(e) => setWorkspace(e.target.value)}
-                  className="w-full rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 t-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
-                />
-              </div>
+            <div className="flex flex-col gap-3">
+              {workspaces.map((ws) => {
+                const isCurrent = ws.id === currentWorkspaceId;
+                const isOpening = selectedSlug === ws.slug;
+                const isOtherSubmitting = selectedSlug !== null && !isOpening;
+                const subtitle =
+                  ws.inbox_count > 0 || ws.vault_count > 0
+                    ? `${ws.inbox_count} in deck · ${ws.vault_count} saved`
+                    : "Ready to sync";
 
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="hookset-passcode"
-                  className="t-caption-bold text-[var(--text-primary)]"
-                >
-                  Passcode
-                </label>
-                <input
-                  id="hookset-passcode"
-                  name="passcode"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Enter passcode"
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  className="w-full rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 t-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
-                />
-              </div>
+                return (
+                  <button
+                    key={ws.id}
+                    type="button"
+                    disabled={selectedSlug !== null}
+                    onClick={() => void selectWorkspace(ws.slug)}
+                    className={`w-full flex items-center gap-3 rounded-[12px] border px-4 py-3 text-left transition-colors ${
+                      isCurrent || isOpening
+                        ? "border-[var(--accent)] bg-[var(--bg-surface)]"
+                        : isOtherSubmitting
+                          ? "border-[var(--border-hairline)] bg-[var(--bg-well)] text-[var(--text-secondary)] cursor-not-allowed"
+                          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:bg-[var(--bg-canvas)] cursor-pointer"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] t-body-bold ${
+                        isOtherSubmitting
+                          ? "bg-[var(--border-hairline)] text-[var(--text-secondary)]"
+                          : "bg-[var(--accent-soft)] text-[var(--accent)]"
+                      }`}
+                    >
+                      {ws.display_name.slice(0, 1).toUpperCase()}
+                    </span>
 
-              <button
-                type="submit"
-                disabled={!canSubmit}
-                className={
-                  canSubmit
-                    ? "mt-2 w-full inline-flex items-center justify-center gap-2 rounded-[10px] bg-[var(--accent)] px-4 py-3 t-body-bold text-white cursor-pointer"
-                    : "mt-2 w-full inline-flex items-center justify-center gap-2 rounded-[10px] bg-[var(--bg-well)] px-4 py-3 t-body-bold text-[var(--text-tertiary)] cursor-not-allowed"
-                }
-              >
-                <span>{submitting ? "Signing in..." : "Sign in"}</span>
-                {!submitting ? <ArrowRight className="h-4 w-4" strokeWidth={2.2} /> : null}
-              </button>
-            </form>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="t-body-bold text-[var(--text-primary)] truncate">
+                          {ws.display_name}
+                        </span>
+                        {isCurrent ? (
+                          <span className="t-caption-bold px-2 py-0 rounded-[8px] bg-[var(--accent-soft)] text-[var(--accent)] whitespace-nowrap">
+                            Current
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="m-0 t-caption text-[var(--text-secondary)] truncate">
+                        {subtitle}
+                      </p>
+                    </div>
+
+                    {isOpening ? (
+                      <span className="t-caption-bold text-[var(--accent)] whitespace-nowrap shrink-0">
+                        Opening…
+                      </span>
+                    ) : (
+                      <ArrowRight
+                        className="w-4 h-4 shrink-0 text-[var(--text-secondary)]"
+                        strokeWidth={2.2}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <p className="mt-4 text-center t-caption text-[var(--text-tertiary)]">
-          Session stays signed in for 90 days on this browser.
+        {currentWorkspaceId ? (
+          <div className="mt-4 text-center">
+            <Link
+              href="/"
+              className="t-caption-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] no-underline"
+            >
+              Back to desk
+            </Link>
+          </div>
+        ) : null}
+
+        <p className="mt-4 text-center t-caption text-[var(--text-secondary)]">
+          Remembers your choice for 90 days on this browser.
         </p>
       </div>
     </main>

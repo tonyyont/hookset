@@ -107,6 +107,11 @@ export interface WorkspaceInfo {
   accent_color: string;
 }
 
+export interface WorkspaceSummary extends WorkspaceInfo {
+  inbox_count: number;
+  vault_count: number;
+}
+
 export interface TasteProfile {
   workspace_id: string;
   workspace: WorkspaceInfo;
